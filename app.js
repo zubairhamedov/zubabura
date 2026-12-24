@@ -1,7 +1,6 @@
 // СЮДА вставьте данные из Supabase
-const URL_ = 'PASTE_PROJECT_URL';
-const KEY = 'PASTE_PUBLISHABLE_KEY';
-
+const URL_ = 'https://xrsxcebycwtroujgysel.supabase.co';
+const KEY = 'sb_publishable_bCIkuaCc86p9bYvBgqzSNw_EEtA_Rln';
 const sb = supabase.createClient(URL_, KEY);
 const $ = q => document.querySelector(q), app = $('#app'), fx = $('#fx');
 const mail = u => u + '@zubabura.app', pad = p => p + '#zuba';
