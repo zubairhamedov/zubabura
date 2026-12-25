@@ -1,33 +1,41 @@
-:root{--blue:#4a9fe8;--sky:#e3f2fd;--gray:#f2f4f7;--ink:#1f3550}
-*{box-sizing:border-box;margin:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif;background:linear-gradient(var(--sky),var(--gray));color:var(--ink);min-height:100vh;padding:env(safe-area-inset-top) 14px 30px;text-align:center}
-h1{color:var(--blue);font-size:42px;font-weight:800;letter-spacing:-1px;padding:18px}
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Unbounded:wght@700&display=swap');
+:root{--a:#5bb4ee;--sky:#e6f4fd;--gray:#eef1f5;--ink:#27384a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Manrope,-apple-system,sans-serif;font-weight:500;background:linear-gradient(160deg,#fff,var(--sky) 45%,var(--gray));color:var(--ink);min-height:100vh;text-align:center;padding:env(safe-area-inset-top) 14px 100px}
+h1,h2{font-family:Unbounded,Manrope,sans-serif}
+h1{font-size:34px;padding:28px 0 18px;background:linear-gradient(90deg,#2f8fd3,#8fd0f7);-webkit-background-clip:text;color:transparent}
+h2{font-size:19px;margin-bottom:12px}
+body.game{padding-bottom:12px}body.game h1{display:none}
 main{max-width:480px;margin:auto}
-.box{background:#fff;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px #4a9fe822}
-input,select,button{font:inherit;font-size:16px;width:100%;padding:13px;margin:5px 0;border-radius:14px;border:1px solid #dce6f0;background:var(--gray);color:var(--ink)}
-button{background:var(--blue);color:#fff;border:0;font-weight:600;transition:transform .15s}
+.box{background:#fffc;border:1px solid #fff;border-radius:26px;padding:20px;margin:12px 0;box-shadow:0 12px 34px #5b8fb91f}
+input,button{font:inherit;font-size:16px;width:100%;padding:15px;margin:6px 0;border-radius:18px;border:1px solid #dfe7ef;background:#fff;color:var(--ink);outline-color:var(--a)}
+button{background:linear-gradient(135deg,#79c6f7,#48a3e2);color:#fff;border:0;font-weight:800;box-shadow:0 6px 16px #48a3e240;transition:transform .15s}
 button:active{transform:scale(.96)}
-button.soft{background:var(--sky);color:var(--blue)}
+button.soft{background:var(--gray);color:#3d7faf;box-shadow:none}
 .row{display:flex;gap:8px;align-items:center;justify-content:center}
-.ava{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--sky)}
-.table{background:linear-gradient(160deg,#7cc0f5,#4a9fe8);border-radius:28px;padding:12px;min-height:250px;box-shadow:inset 0 0 0 6px #ffffff55}
-.pl{background:#fff;border-radius:12px;padding:6px 10px;font-size:13px;flex:1;transition:.3s}
-.pl.turn{outline:3px solid #1f6fc0;transform:translateY(-4px)}
-.pl b{font-size:22px;display:block;color:var(--blue)}
-.card{width:58px;height:84px;background:#fff;color:#1f3550;border-radius:10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;font-weight:700;box-shadow:0 4px 10px #0003;margin:3px;transition:transform .2s;flex:none}
-.card i{font-style:normal;font-size:28px}
-.red{color:#c0394b}
-.card.sel{transform:translateY(-14px);outline:3px solid var(--blue)}
-.back{background:repeating-linear-gradient(45deg,#2f7fca 0 6px,#66aeea 6px 12px);border:3px solid #fff}
-.hand{display:flex;justify-content:center;flex-wrap:wrap;padding:18px 0 8px}
-.in{animation:in .55s both}
-.drop{animation:drop .45s both}
-@keyframes in{from{opacity:0;transform:translateY(-240px) rotate(200deg) scale(.5)}}
-@keyframes drop{from{opacity:0;transform:translateY(120px) rotate(-20deg) scale(1.3)}}
-#fx{position:fixed;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;align-content:center}
-.shuffle .card{position:absolute;animation:mix .5s ease-in-out 3 alternate}
-@keyframes mix{to{transform:translateX(var(--x)) rotate(var(--r))}}
-.take .card{animation:take 1.4s forwards}
-@keyframes take{60%{opacity:1;transform:none}to{opacity:0;transform:translateY(-300px) scale(.3)}}
-#net{background:#fff;border-radius:12px;padding:8px;margin-bottom:8px}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:480px;margin:auto;display:flex;gap:8px;background:#fff;padding:6px;border-radius:24px;box-shadow:0 8px 30px #27384a22}
+nav button{margin:0}
+.ava{width:44px;height:44px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#bfe3fb,#d9e0e8);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#2d6f9f;flex:none}
+.big .ava{width:112px;height:112px;font-size:46px}
+.table{position:relative;background:radial-gradient(circle,#a9dcfb,#63b4e8);border-radius:40px;min-height:330px;padding:12px;margin:10px 0;box-shadow:inset 0 0 0 8px #fff9,0 14px 30px #5b8fb933}
+.pl{position:relative;background:#fff;border-radius:16px;padding:6px 4px;font-size:11px;flex:1;min-width:0;max-width:110px;overflow:hidden;white-space:nowrap}
+.pl .ava{width:32px;height:32px;font-size:14px}
+.pl b{position:absolute;top:4px;right:6px;font-size:14px;color:#3d8fc9}
+.pl.turn{box-shadow:0 0 0 3px #3d9ad9}
+.pile{height:20px;display:flex;justify-content:center;align-items:center;gap:4px}
+.pile i{width:13px;height:18px;border-radius:3px;background:#48a3e2;border:1px solid #fff;box-shadow:3px -2px 0 #9fd2f4}
+.card{position:relative;width:58px;height:86px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff,#f4f6f8);color:#222b36;border:1px solid #cfd8e1;border-radius:8px;box-shadow:0 3px 8px #0003;margin:2px;font-family:Georgia,serif;font-size:30px;transition:transform .2s;vertical-align:middle}
+.card u,.card s{position:absolute;text-decoration:none;font-size:13px;line-height:1;font-weight:700}
+.card u{top:4px;left:4px}.card s{bottom:4px;right:4px;transform:rotate(180deg)}
+.red{color:#c4333f}
+.card.sel{transform:translateY(-16px);box-shadow:0 0 0 3px #2f8fd3}
+.back{background:repeating-linear-gradient(45deg,#3588c4 0 4px,#6cb8ea 4px 8px);border:4px solid #fff}
+.deck{position:relative;height:96px;width:140px;margin:auto}
+.deck .card{position:absolute;left:12px;top:3px;margin:0}
+.deck .tr{left:42px;transform:rotate(90deg)}
+.hand{display:flex;justify-content:center;flex-wrap:wrap;padding:20px 0 6px;min-height:118px}
+.in{animation:in .35s both}.drop{animation:in .25s .5s both}
+@keyframes in{from{opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.fly{position:fixed;margin:0;opacity:0}
+#net{background:#fff;border-radius:12px;padding:8px;margin-top:8px}
