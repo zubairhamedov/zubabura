@@ -27,7 +27,7 @@ function check(name, user, pass) {
   if (pass !== null && !/^[\x21-\x7E]+$/.test(pass)) return 'Пароль: английские буквы, цифры и знаки';
 }
 function auth(reg) {
-  app.innerHTML = `<div class="box"><div>${card('AS')}${card('AH')}${card('AC')}</div><h2>${reg ? 'Новый игрок' : 'С возвращением'}</h2>
+  app.innerHTML = `<div class="box"><div class="fan">${['AS', 'AH', 'AC', 'AD'].map((c, i) => card(c).replace('<span', `<span style="transform:rotate(${i * 16 - 24}deg)"`)).join('')}</div><h2>${reg ? 'Новый игрок' : 'С возвращением'}</h2>
   ${reg ? '<input id="n" placeholder="Имя">' : ''}<input id="u" placeholder="Username" autocapitalize="none"><input id="p" type="password" placeholder="Пароль">
   ${reg ? '<input id="p2" type="password" placeholder="Повторите пароль">' : ''}
   <button id="go">${reg ? 'Создать аккаунт' : 'Войти'}</button><button class="soft" id="sw">${reg ? 'У меня есть аккаунт' : 'Регистрация'}</button></div>`;
@@ -115,6 +115,79 @@ function fly(from, to, c, delay, ms = 450) {
   el.style.left = el.style.top = 0;
   el.animate([{ transform: at(a) + ' rotate(-180deg)', opacity: 1 }, { transform: at(b), opacity: 1 }], { duration: ms, delay, easing: 'ease-out' }).onfinish = () => el.remove();
 }
+let audio, channel, chName = '', turnKey = '', deadline = 0, resKey = '', clock;
+document.addEventListener('pointerdown', () => { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); });
+function tone(f, at = 0, len = .12, type = 'triangle') {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .7, t + len);
+  g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+}
+function bubble(u, e) {
+  const r = document.getElementById('p' + u)?.getBoundingClientRect();
+  if (!r) return;
+  const b = document.createElement('div');
+  b.className = 'bubble'; b.textContent = e;
+  b.style.left = r.x + r.width / 2 + 'px'; b.style.top = r.bottom - 20 + 'px';
+  document.body.append(b);
+  tone(e === '😭' || e === '😢' ? 330 : 660, 0, .3, 'sine');
+  b.animate([{ scale: .3 }, { scale: 1.4 }, { scale: 1 }, { scale: 1, opacity: 0 }], 2200).onfinish = () => b.remove();
+}
+function confetti() {
+  [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .25));
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('i');
+    c.className = 'conf'; c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = ['#48a3e2', '#9fd2f4', '#cfd8e1', '#2f7fca'][i % 4];
+    document.body.append(c);
+    c.animate([{ transform: 'none' }, { transform: `translate(${Math.random() * 100 - 50}px,105vh) rotate(720deg)` }], { duration: 1800 + Math.random() * 1500, delay: Math.random() * 500 }).onfinish = () => c.remove();
+  }
+}
+function extras(v, thrown, took, newParty, mine) {
+  const name = 'z-' + v.p[0];
+  if (name !== chName) {
+    if (channel) sb.removeChannel(channel);
+    chName = name;
+    channel = sb.channel(name, { config: { broadcast: { self: true } } }).on('broadcast', { event: 'e' }, ({ payload }) => bubble(payload.u, payload.e)).subscribe();
+  }
+  let sent = 0;
+  app.querySelectorAll('.emo button').forEach(b => b.onclick = () => {
+    if (Date.now() - sent < 1500) return;
+    sent = Date.now();
+    channel.send({ type: 'broadcast', event: 'e', payload: { u: me, e: b.textContent } });
+  });
+  if (newParty) for (let i = 0; i < 4 * v.p.length; i++) tone(240, i * .18, .06);
+  if (thrown) tone(190, 0, .09, 'square');
+  if (took) { tone(440, 1.3); tone(587, 1.45); }
+  const rk = JSON.stringify([v.res, v.over]);
+  if (v.res && rk !== resKey) {
+    if (v.over) v.pen[me] < 12 ? confetti() : setTimeout(() => bubble(me, '😭'), 300);
+    else if (v.res[me]?.[1] === 0) confetti();
+  }
+  resKey = rk;
+  if ($('#again')) $('#again').onclick = () => act('again');
+  const key = [v.party, v.k, v.table.length, v.turn].join();
+  if (key !== turnKey) {
+    turnKey = key;
+    deadline = Date.now() + 40000 + (newParty ? v.p.length * 720 : 0);
+    if (mine) { tone(880, .2); tone(1175, .35); }
+  }
+  clearInterval(clock);
+  let done = false;
+  clock = setInterval(() => {
+    const bar = $('#timer i');
+    if (!bar) return clearInterval(clock);
+    const left = deadline - Date.now();
+    bar.style.width = Math.max(0, Math.min(100, left / 400)) + '%';
+    if (left <= 0 && mine && !done) {
+      done = true;
+      const w = c => '6789JQKTA'.indexOf(c[0]) + (c[1] === v.trump ? 100 : 0);
+      const cards = [...v.hand].sort((a, b) => w(a) - w(b)).slice(0, v.table.length ? v.n : 1);
+      act('play', { cards, beat: !v.table.length });
+    }
+  }, 250);
+}
 function game(v) {
   document.body.className = 'game';
   const newParty = v.party !== party, took = !newParty && v.k > tricks, np = v.p.length;
@@ -131,7 +204,7 @@ function game(v) {
   app.innerHTML = `<div style="text-align:left;padding:8px 0;font-weight:800">Партия №${v.party}</div>
   <div class="row">${v.p.map(i => `<div class="pl ${i === turn ? 'turn' : ''}" id="p${i}"><b>${v.pen[i]}</b>${ava(people[i])}<br>${people[i]?.name ?? '…'}<br>карт: ${v.cnt[i]}<div class="pile">${v.taken[i] ? `<i></i>${v.taken[i]}` : ''}</div></div>`).join('')}</div>
   ${v.res ? `<div class="box"><b>Итоги партии</b>${Object.entries(v.res).map(([i, r]) => `<div>${people[i]?.name}: ${r[0]} очков, +${r[1]}</div>`).join('')}</div>` : ''}
-  ${v.over ? `<div class="box"><h2>Игра окончена</h2>Проиграл: ${v.p.filter(i => v.pen[i] >= 12).map(i => people[i]?.name).join(', ')}<button id="x">В меню</button></div>` : ''}
+  ${v.over ? `<div class="box"><h2>Игра окончена</h2>Проиграл: ${v.p.filter(i => v.pen[i] >= 12).map(i => people[i]?.name).join(', ')}<button id="again">Играть ещё раз (${v.rd?.length ?? 0}/${np})</button><button class="soft" id="x">В меню</button></div>` : ''}
   <div class="table"><div class="deck">${v.left ? card(null) : ''}${v.tc && v.left > 1 ? card(v.tc, 'tr') : ''}${v.left > 2 ? card(null) : ''}</div>
   <b>Козырь ${SUIT[v.trump]} · в колоде ${v.left}</b>${v.last ? `<div>Последняя карта: ${card(v.last)}</div>` : ''}
   <div id="mid">${v.table.map(t => `<div>${t.c.map((c, j) => {
@@ -140,8 +213,9 @@ function game(v) {
     return card(c, f);
   }).join('')}<br><small>${people[t.u]?.name}</small></div>`).join('')}</div>
   ${lead && v.pw && !newParty ? `<p>Взятку забрал: ${people[v.pw]?.name}</p>` : ''}</div>
-  <div class="hand">${hand}</div>
-  ${mine ? `<div class="row"><button id="beat">${lead ? 'Ходить' : 'Побить'}</button>${lead ? '' : '<button class="soft" id="drop">Сбросить</button>'}</div>` : ''}`;
+  ${v.over ? '' : '<div id="timer"><i></i></div>'}<div class="hand">${hand}</div>
+  ${mine ? `<div class="row"><button id="beat">${lead ? 'Ходить' : 'Побить'}</button>${lead ? '' : '<button class="soft" id="drop">Сбросить</button>'}</div>` : ''}
+  <div class="row emo">${['😂', '🤣', '😭', '😢'].map(e => `<button>${e}</button>`).join('')}</div>`;
   const el = i => document.getElementById('p' + i), deck = $('.deck'), mid = $('#mid');
   added.forEach(([u, c], j) => fly(el(u), mid, c, j * 100));
   if (newParty) for (let j = 0; j < 4 * np; j++) fly(deck, el(v.p[j % np]), null, j * 180);
@@ -151,6 +225,7 @@ function game(v) {
     for (let j = 0; j < oldLeft - v.left; j++) fly(deck, el(v.p[(w + j) % np]), null, 1400 + j * 220);
   }
   tricks = v.k; oldLeft = v.left;
+  extras(v, added.length, took, newParty, mine);
   app.querySelectorAll('.hand .card').forEach(e => e.onclick = () => {
     const c = e.dataset.c;
     sel.has(c) ? sel.delete(c) : sel.add(c);
