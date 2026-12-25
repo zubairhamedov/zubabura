@@ -47,3 +47,23 @@ nav button{margin:0}
 .bubble,.conf{position:fixed;pointer-events:none}
 .bubble{font-size:46px;transform:translateX(-50%)}
 .conf{top:-12px;width:9px;height:14px;border-radius:2px}
+body.wait h1{display:none}
+body.game #stars{display:none}
+#stars{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#stars i{position:absolute;bottom:-20px;font-style:normal;color:#6fc0f0;animation:fly linear infinite}
+@keyframes fly{10%,85%{opacity:.8}from{opacity:0}to{transform:translate(30px,-112vh) rotate(180deg);opacity:0}}
+h1{animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px);filter:drop-shadow(0 10px 8px #48a3e255)}}
+body:not(.game) .box,body:not(.game) nav{animation:rise .55s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.94)}}
+button:not(.soft):not(nav button){position:relative;overflow:hidden}
+button:not(.soft)::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:#fff6;transform:skewX(-20deg);animation:shine 3.5s infinite}
+.emo button::after{display:none}
+@keyframes shine{40%,100%{left:120%}}
+.fan .card{animation:fan 1s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes fan{from{transform:rotate(0) translateY(60px);opacity:0}}
+nav button::after{display:none}
+.drop{animation:in .35s .8s both}
+.fly{box-shadow:0 14px 24px #0005,0 0 18px #bfe6ff}
+.pl.turn{animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 4px #3d9ad9,0 0 20px #fff}}
