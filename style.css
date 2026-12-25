@@ -39,3 +39,11 @@ nav button{margin:0}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .fly{position:fixed;margin:0;opacity:0}
 #net{background:#fff;border-radius:12px;padding:8px;margin-top:8px}
+.fan{position:relative;height:130px}
+.fan .card{position:absolute;left:calc(50% - 35px);top:12px;width:70px;height:104px;margin:0;font-size:38px;transform-origin:50% 140%}
+#timer{height:8px;border-radius:8px;background:#fff;overflow:hidden;margin:6px 0}
+#timer i{display:block;height:100%;background:linear-gradient(90deg,#3d9ad9,#8fd0f7);transition:width .25s linear}
+.emo button{background:#fff;font-size:24px;padding:8px;box-shadow:0 3px 10px #27384a18}
+.bubble,.conf{position:fixed;pointer-events:none}
+.bubble{font-size:46px;transform:translateX(-50%)}
+.conf{top:-12px;width:9px;height:14px;border-radius:2px}
